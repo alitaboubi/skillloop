@@ -8,6 +8,8 @@
  *
  *   node scripts/trello-board.mjs --dry-run                 # print what would be created, no network
  *   node scripts/trello-board.mjs --export <file.html>      # offline copy of the board (one HTML file, no network)
+ *   node scripts/trello-board.mjs --update --board <board link or id>
+ *                                                           # existing board: sync the "Le site en ligne" card (open-source text, links)
  *   node scripts/trello-board.mjs                           # create the board
  *   node scripts/trello-board.mjs --images <folder>         # also attach the screenshots in <folder> to the site card
  *   node scripts/trello-board.mjs --add-images <folder> --board <board link or id>
@@ -214,6 +216,35 @@ async function attachImages(cardId, dir) {
     await api("POST", `/cards/${cardId}/attachments`, {}, form);
     console.log(`  image attached: ${f}`);
   }
+}
+
+// Existing board: bring the "Le site en ligne" card in line with this script (description + GitHub link name).
+if (process.argv.includes("--update")) {
+  const boardArg = process.argv[process.argv.indexOf("--board") + 1] ?? "";
+  const boardId = boardArg.match(/trello\.com\/b\/([A-Za-z0-9]+)/)?.[1] ?? boardArg;
+  try {
+    if (!boardId || process.argv.indexOf("--board") < 0) throw new Error("usage: --update --board <board link or id>");
+    const want = LISTS.flatMap((l) => l.cards).find((c) => c.name === "Le site en ligne");
+    console.log(`Looking up board ${boardId}…`);
+    const cards = await api("GET", `/boards/${boardId}/cards`, { fields: "name" });
+    const card = cards.find((c) => c.name === want.name);
+    if (!card) throw new Error(`card "${want.name}" not found on that board`);
+    await api("PUT", `/cards/${card.id}`, { desc: want.desc });
+    console.log(`  description updated (code now marked open source, MIT)`);
+    const atts = await api("GET", `/cards/${card.id}/attachments`, { fields: "name,url" });
+    for (const [name, url] of want.links) {
+      const same = atts.filter((a) => a.url === url);
+      if (same.some((a) => a.name === name)) continue;
+      for (const a of same) await api("DELETE", `/cards/${card.id}/attachments/${a.id}`);
+      await api("POST", `/cards/${card.id}/attachments`, { name, url });
+      console.log(`  link set: ${name}`);
+    }
+    console.log("\nDone.");
+  } catch (e) {
+    console.error(`Stopped: ${e.message}`);
+    process.exit(1);
+  }
+  process.exit(0);
 }
 
 const addIdx = process.argv.indexOf("--add-images");
