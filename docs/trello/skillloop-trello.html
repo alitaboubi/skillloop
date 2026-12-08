@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillLoop — Tableau Trello (copie hors ligne)</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0079bf;color:#172b4d}
+header{padding:16px 20px;color:#fff}header h1{margin:0 0 4px;font-size:22px}header p{margin:0;opacity:.9}header a{color:#fff}
+.board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:0 20px 20px}
+.list{flex:0 0 300px;background:#ebecf0;border-radius:10px;padding:8px}.list h2{font-size:15px;margin:4px 6px 10px}.list h2 small{color:#5e6c84;font-weight:400}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 0 #091e4240;padding:8px 10px;margin-bottom:8px;font-size:13px;line-height:1.4}
+.card h3{font-size:14px;margin:4px 0}.card h4{font-size:12px;margin:8px 0 4px;color:#5e6c84}.card p{margin:4px 0}.card ul{margin:4px 0;padding-left:18px}.card ul.check{list-style:none;padding-left:0}
+.label{display:inline-block;color:#fff;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin:0 4px 2px 0}.empty{color:#5e6c84;margin:6px}
+@media print{body{background:#fff}header{color:#172b4d}header a{color:#0079bf}.board{flex-wrap:wrap;overflow:visible}.list{break-inside:avoid}}
+</style></head><body>
+<header><h1>SkillLoop</h1><p>Organisation du projet SkillLoop (cours de commerce électronique) — copie hors ligne du tableau Trello.</p>
+<p>Site : <a href="https://skillloop.taboubiali363.workers.dev">https://skillloop.taboubiali363.workers.dev</a> · Code source (open source, licence MIT) : <a href="https://github.com/alitaboubi/skillloop">https://github.com/alitaboubi/skillloop</a></p></header>
+<main class="board">
+<section class="list"><h2>📌 Projet SkillLoop <small>2</small></h2><article class="card">
+<h3>Le site en ligne</h3><p><strong>SkillLoop</strong> — marketplace de services locaux et à distance en Tunisie (FR / EN / عربي).</p><p>Site : <a href="https://skillloop.taboubiali363.workers.dev">https://skillloop.taboubiali363.workers.dev</a></p><p>Code (open source, licence MIT) : <a href="https://github.com/alitaboubi/skillloop">https://github.com/alitaboubi/skillloop</a></p><p>Technique : TanStack Start + React, Supabase (base de données, comptes, photos — Paris), Cloudflare Workers (hébergement gratuit), Cloudflare Turnstile (anti-robot), Gmail (emails).</p><p>🔗 <a href="https://skillloop.taboubiali363.workers.dev">Site SkillLoop</a><br>🔗 <a href="https://github.com/alitaboubi/skillloop">Code source (GitHub, MIT)</a></p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#0079bf">Technique</span></div><h3>Fonctionnalités principales</h3><p>Ce que la plateforme fait aujourd'hui.</p><h4>☑ Fonctionnalités (9/9)</h4><ul class="check"><li>✅ Explorer les services (catégories, villes, sur place / à distance, recherche)</li><li>✅ Fiche service + demande écrite (relue avant envoi)</li><li>✅ Profils publics des prestataires + portfolio</li><li>✅ Publication d'un service en 4 étapes</li><li>✅ Messagerie client ↔ prestataire en temps réel</li><li>✅ Tableau de bord (client / prestataire)</li><li>✅ 3 langues : français, anglais, arabe tunisien (RTL)</li><li>✅ Mode clair / sombre</li><li>✅ Inscription email + Google, anti-robot, emails de confirmation</li></ul>
+</article></section>
+<section class="list"><h2>🧩 Business Model Canvas <small>9</small></h2><article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>1. Segments de clientèle</h3><ul><li>Particuliers et petites entreprises en Tunisie qui cherchent un service, près de chez eux ou à distance.</li><li>Prestataires : artisans, indépendants, freelances, étudiants qui veulent une vitrine en ligne et recevoir des demandes.</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>2. Proposition de valeur</h3><p><strong>Clients</strong> : trouver vite un prestataire, prix affichés en TND, demande claire par écrit, sur place ou à distance, en français, anglais ou arabe.</p><p><strong>Prestataires</strong> : vitrine gratuite (profil, services, portfolio, contacts publics), demandes structurées, messagerie intégrée.</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>3. Canaux</h3><ul><li>Site web adapté au mobile</li><li>Google (référencement naturel)</li><li>Partage des profils et services (WhatsApp, réseaux sociaux)</li><li>Bouche-à-oreille</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>4. Relations clients</h3><ul><li>Libre-service (inscription, publication, demandes)</li><li>Messagerie intégrée entre client et prestataire</li><li>FAQ et support par email</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span><span class="label" style="background:#ff9f1a">Décision requise</span></div><h3>5. Sources de revenus</h3><p><strong>Lancement : gratuit</strong> pour tous (MVP).</p><p>Pistes à valider plus tard (hypothèses, pas encore décidées) :</p><ul><li>mise en avant payante d'un service</li><li>abonnement « pro » pour les prestataires</li><li>commission sur les prestations (si paiement en ligne un jour)</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>6. Ressources clés</h3><ul><li>La plateforme web (code, design « Mapped loop »)</li><li>La base de prestataires et de services</li><li>La marque SkillLoop</li><li>Le fondateur (développement, produit)</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>7. Activités clés</h3><ul><li>Développement et amélioration du site</li><li>Recrutement des premiers prestataires</li><li>Modération des contenus</li><li>Référencement et communication</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>8. Partenaires clés</h3><ul><li>Supabase (base de données, comptes, stockage)</li><li>Cloudflare (hébergement, anti-robot)</li><li>Google (connexion, Search Console, emails)</li><li>À prospecter : écoles, associations, chambres de métiers</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#c377e0">BMC — brouillon à valider</span></div><h3>9. Structure de coûts</h3><p><strong>Lancement : 0 TND</strong> (offres gratuites de Cloudflare, Supabase, Gmail).</p><p>Plus tard : nom de domaine, plans payants si le trafic augmente, marketing, temps de développement.</p>
+</article></section>
+<section class="list"><h2>🗺️ Plan — À faire <small>6</small></h2><article class="card">
+<div><span class="label" style="background:#f2d600">Business / contenu</span></div><h3>Publier un premier service réel</h3><p>Avant Google : le site a besoin de vrais services (aucun service publié pour l'instant).</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#0079bf">Technique</span></div><h3>Google Search Console</h3><h4>☑ Étapes (0/4)</h4><ul class="check"><li>⬜ Ajouter la propriété (préfixe d'URL)</li><li>⬜ Vérifier avec la balise HTML</li><li>⬜ Envoyer sitemap.xml</li><li>⬜ Demander l'indexation des pages principales</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#f2d600">Business / contenu</span><span class="label" style="background:#ff9f1a">Décision requise</span></div><h3>Compléter les mentions légales</h3><h4>☑ Informations à fournir (0/5)</h4><ul class="check"><li>⬜ Exploitant (nom / société, adresse)</li><li>⬜ Emails support et confidentialité</li><li>⬜ Durée de conservation</li><li>⬜ Âge minimum</li><li>⬜ Déclaration INPDP</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#0079bf">Technique</span><span class="label" style="background:#ff9f1a">Décision requise</span></div><h3>Suppression de compte en libre-service</h3><p>Migration prête et testée (anonymisation, historique conservé pour l'autre personne). À valider puis activer.</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#0079bf">Technique</span></div><h3>Améliorations optionnelles (phase 3)</h3><h4>☑ Idées (0/4)</h4><ul class="check"><li>⬜ Chiffres réels du site (quand ils sont significatifs)</li><li>⬜ Prestataires récemment inscrits</li><li>⬜ QR code pour partager un profil</li><li>⬜ Avis clients (nécessite une vraie fonctionnalité d'avis)</li></ul>
+</article>
+<article class="card">
+<div><span class="label" style="background:#f2d600">Business / contenu</span></div><h3>Plus tard : nom de domaine</h3><p>Ex. skillloop.tn — payant, pas pour le lancement gratuit.</p>
+</article></section>
+<section class="list"><h2>🔄 En cours <small>1</small></h2><article class="card">
+<div><span class="label" style="background:#0079bf">Technique</span></div><h3>Notifications de messages (badge non lus)</h3><h4>☑ Étapes (1/3)</h4><ul class="check"><li>✅ Développé et testé (tests automatiques)</li><li>⬜ Test avec deux comptes</li><li>⬜ Mise en ligne</li></ul>
+</article></section>
+<section class="list"><h2>✅ Terminé <small>8</small></h2><article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Base de données propre (Supabase) et sécurité</h3><p>Règles d'accès, limites quotidiennes, quotas d'envoi de photos, anti-robot (Turnstile).</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Référencement (SEO)</h3><p>Pages rendues côté serveur, sitemap, robots.txt, données structurées, pages privées non indexées.</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Nouveau design « Mapped loop »</h3><p>Couleurs par rôle, clair / sombre, arabe RTL, mobile.</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Mise en ligne gratuite (Cloudflare Workers)</h3><p>En ligne : <a href="https://skillloop.taboubiali363.workers.dev">https://skillloop.taboubiali363.workers.dev</a></p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Emails de confirmation et de réinitialisation</h3><p>Gmail, modèles en français, limite 20/heure.</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#f2d600">Business / contenu</span></div><h3>Page « À propos » avec le fondateur</h3>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Améliorations marketplace (phases 1 et 2)</h3><p>Recherche rapide (Ctrl K), catégories, animations sobres, FAQ, aperçu des services.</p>
+</article>
+<article class="card">
+<div><span class="label" style="background:#61bd4f">Terminé</span><span class="label" style="background:#0079bf">Technique</span></div><h3>Assistant d'écriture IA (prêt, désactivé)</h3><p>Côté serveur, avec quotas ; reste désactivé pour l'instant.</p>
+</article></section>
+<section class="list"><h2>🎤 Présentations <small>0</small></h2><p class="empty">(vide)</p></section>
+</main></body></html>
