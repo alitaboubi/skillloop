@@ -26,3 +26,13 @@ Checks: `bun run test`, `bun run typecheck`, `bun run lint`, `bun run build`.
 
 Only public values go in `.env` (`VITE_*` publishable key, Turnstile site key). The database password,
 service-role key, Google client secret and Turnstile secret live only in the Supabase / Google / Cloudflare dashboards.
+
+## Project board (Trello)
+
+`scripts/trello-board.mjs` creates the course Trello board (project, Business Model Canvas, plan). An offline copy
+that opens in any browser (no Trello account needed) is in `docs/trello/skillloop-trello.html`; regenerate it with
+`node scripts/trello-board.mjs --export docs/trello/skillloop-trello.html`.
+
+## License
+
+Open source under the [MIT License](LICENSE).

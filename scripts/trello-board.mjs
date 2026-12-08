@@ -7,12 +7,15 @@
  * hidden prompt; they are sent only to api.trello.com in a header and never printed or saved.
  *
  *   node scripts/trello-board.mjs --dry-run                 # print what would be created, no network
+ *   node scripts/trello-board.mjs --export <file.html>      # offline copy of the board (one HTML file, no network)
+ *   node scripts/trello-board.mjs --update --board <board link or id>
+ *                                                           # existing board: sync the "Le site en ligne" card (open-source text, links)
  *   node scripts/trello-board.mjs                           # create the board
  *   node scripts/trello-board.mjs --images <folder>         # also attach the screenshots in <folder> to the site card
  *   node scripts/trello-board.mjs --add-images <folder> --board <board link or id>
  *                                                           # existing board: attach the screenshots to "Le site en ligne"
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 
 const SITE = "https://skillloop.taboubiali363.workers.dev";
@@ -38,11 +41,11 @@ const LISTS = [
           "**SkillLoop** — marketplace de services locaux et à distance en Tunisie (FR / EN / عربي).",
           "",
           `Site : ${SITE}`,
-          `Code (dépôt privé) : ${REPO}`,
+          `Code (open source, licence MIT) : ${REPO}`,
           "",
           "Technique : TanStack Start + React, Supabase (base de données, comptes, photos — Paris), Cloudflare Workers (hébergement gratuit), Cloudflare Turnstile (anti-robot), Gmail (emails).",
         ].join("\n"),
-        links: [["Site SkillLoop", SITE], ["Dépôt GitHub (privé)", REPO]],
+        links: [["Site SkillLoop", SITE], ["Code source (GitHub, MIT)", REPO]],
       },
       {
         name: "Fonctionnalités principales",
@@ -125,6 +128,50 @@ if (dry) {
   process.exit(0);
 }
 
+const expIdx = process.argv.indexOf("--export");
+if (expIdx > -1) {
+  const out = process.argv[expIdx + 1];
+  if (!out) { console.error("usage: --export <file.html>"); process.exit(1); }
+  writeFileSync(out, exportHtml());
+  console.log(`Offline board written to ${out}`);
+  process.exit(0);
+}
+
+/** Offline, self-contained copy of the board: one HTML file that opens in any browser (USB, print to PDF). */
+function exportHtml() {
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const link = (s) => s.replace(/https?:\/\/[^\s)]+/g, (u) => `<a href="${u}">${u}</a>`);
+  const md = (s) => s.split("\n").map((line) => {
+    const t = link(esc(line)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    return t.startsWith("- ") ? `<li>${t.slice(2)}</li>` : t ? `<p>${t}</p>` : "";
+  }).join("").replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
+  const colors = { green: "#61bd4f", orange: "#ff9f1a", purple: "#c377e0", blue: "#0079bf", yellow: "#f2d600" };
+  const label = (k) => { const l = LABELS.find((x) => x.key === k); return `<span class="label" style="background:${colors[l.color]}">${esc(l.name)}</span>`; };
+  const card = (c) => `<article class="card">
+${c.labels?.length ? `<div>${c.labels.map(label).join("")}</div>` : ""}<h3>${esc(c.name)}</h3>${c.desc ? md(c.desc) : ""}${c.checklist ? `<h4>☑ ${esc(c.checklist.name)} (${c.checklist.items.filter(([, d]) => d).length}/${c.checklist.items.length})</h4><ul class="check">${c.checklist.items.map(([n, d]) => `<li>${d ? "✅" : "⬜"} ${esc(n)}</li>`).join("")}</ul>` : ""}${c.links?.length ? `<p>${c.links.map(([n, u]) => `🔗 <a href="${u}">${esc(n)}</a>`).join("<br>")}</p>` : ""}
+</article>`;
+  const lists = LISTS.map((l) => `<section class="list"><h2>${esc(l.name)} <small>${l.cards.length}</small></h2>${l.cards.map(card).join("\n") || '<p class="empty">(vide)</p>'}</section>`).join("\n");
+  return `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillLoop — Tableau Trello (copie hors ligne)</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0079bf;color:#172b4d}
+header{padding:16px 20px;color:#fff}header h1{margin:0 0 4px;font-size:22px}header p{margin:0;opacity:.9}header a{color:#fff}
+.board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:0 20px 20px}
+.list{flex:0 0 300px;background:#ebecf0;border-radius:10px;padding:8px}.list h2{font-size:15px;margin:4px 6px 10px}.list h2 small{color:#5e6c84;font-weight:400}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 0 #091e4240;padding:8px 10px;margin-bottom:8px;font-size:13px;line-height:1.4}
+.card h3{font-size:14px;margin:4px 0}.card h4{font-size:12px;margin:8px 0 4px;color:#5e6c84}.card p{margin:4px 0}.card ul{margin:4px 0;padding-left:18px}.card ul.check{list-style:none;padding-left:0}
+.label{display:inline-block;color:#fff;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin:0 4px 2px 0}.empty{color:#5e6c84;margin:6px}
+@media print{body{background:#fff}header{color:#172b4d}header a{color:#0079bf}.board{flex-wrap:wrap;overflow:visible}.list{break-inside:avoid}}
+</style></head><body>
+<header><h1>SkillLoop</h1><p>Organisation du projet SkillLoop (cours de commerce électronique) — copie hors ligne du tableau Trello.</p>
+<p>Site : <a href="${SITE}">${SITE}</a> · Code source (open source, licence MIT) : <a href="${REPO}">${REPO}</a></p></header>
+<main class="board">
+${lists}
+</main></body></html>
+`;
+}
+
 const KEY = process.env.TRELLO_KEY?.trim();
 const TOKEN = process.env.TRELLO_TOKEN?.trim();
 if (!KEY || !TOKEN) {
@@ -169,6 +216,35 @@ async function attachImages(cardId, dir) {
     await api("POST", `/cards/${cardId}/attachments`, {}, form);
     console.log(`  image attached: ${f}`);
   }
+}
+
+// Existing board: bring the "Le site en ligne" card in line with this script (description + GitHub link name).
+if (process.argv.includes("--update")) {
+  const boardArg = process.argv[process.argv.indexOf("--board") + 1] ?? "";
+  const boardId = boardArg.match(/trello\.com\/b\/([A-Za-z0-9]+)/)?.[1] ?? boardArg;
+  try {
+    if (!boardId || process.argv.indexOf("--board") < 0) throw new Error("usage: --update --board <board link or id>");
+    const want = LISTS.flatMap((l) => l.cards).find((c) => c.name === "Le site en ligne");
+    console.log(`Looking up board ${boardId}…`);
+    const cards = await api("GET", `/boards/${boardId}/cards`, { fields: "name" });
+    const card = cards.find((c) => c.name === want.name);
+    if (!card) throw new Error(`card "${want.name}" not found on that board`);
+    await api("PUT", `/cards/${card.id}`, { desc: want.desc });
+    console.log(`  description updated (code now marked open source, MIT)`);
+    const atts = await api("GET", `/cards/${card.id}/attachments`, { fields: "name,url" });
+    for (const [name, url] of want.links) {
+      const same = atts.filter((a) => a.url === url);
+      if (same.some((a) => a.name === name)) continue;
+      for (const a of same) await api("DELETE", `/cards/${card.id}/attachments/${a.id}`);
+      await api("POST", `/cards/${card.id}/attachments`, { name, url });
+      console.log(`  link set: ${name}`);
+    }
+    console.log("\nDone.");
+  } catch (e) {
+    console.error(`Stopped: ${e.message}`);
+    process.exit(1);
+  }
+  process.exit(0);
 }
 
 const addIdx = process.argv.indexOf("--add-images");
