@@ -32,6 +32,7 @@ service-role key, Google client secret and Turnstile secret live only in the Sup
 `scripts/trello-board.mjs` creates the course Trello board (project, Business Model Canvas, plan). An offline copy
 that opens in any browser (no Trello account needed) is in `docs/trello/skillloop-trello.html`; regenerate it with
 `node scripts/trello-board.mjs --export docs/trello/skillloop-trello.html`.
+To bring the existing board in line with the script: `node scripts/trello-board.mjs --sync --board <board link>`.
 
 ## License
 

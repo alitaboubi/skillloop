@@ -8,8 +8,8 @@
  *
  *   node scripts/trello-board.mjs --dry-run                 # print what would be created, no network
  *   node scripts/trello-board.mjs --export <file.html>      # offline copy of the board (one HTML file, no network)
- *   node scripts/trello-board.mjs --update --board <board link or id>
- *                                                           # existing board: sync the "Le site en ligne" card (open-source text, links)
+ *   node scripts/trello-board.mjs --sync --board <board link or id>
+ *                                                           # existing board: make it match this script (adds/moves/updates, never deletes)
  *   node scripts/trello-board.mjs                           # create the board
  *   node scripts/trello-board.mjs --images <folder>         # also attach the screenshots in <folder> to the site card
  *   node scripts/trello-board.mjs --add-images <folder> --board <board link or id>
@@ -90,14 +90,13 @@ const LISTS = [
       { name: "Compléter les mentions légales", labels: ["biz", "blocked"], checklist: { name: "Informations à fournir", items: [["Exploitant (nom / société, adresse)", false], ["Emails support et confidentialité", false], ["Durée de conservation", false], ["Âge minimum", false], ["Déclaration INPDP", false]] } },
       { name: "Suppression de compte en libre-service", labels: ["tech", "blocked"], desc: "Migration prête et testée (anonymisation, historique conservé pour l'autre personne). À valider puis activer." },
       { name: "Améliorations optionnelles (phase 3)", labels: ["tech"], checklist: { name: "Idées", items: [["Chiffres réels du site (quand ils sont significatifs)", false], ["Prestataires récemment inscrits", false], ["QR code pour partager un profil", false], ["Avis clients (nécessite une vraie fonctionnalité d'avis)", false]] } },
+      { name: "Paiements Pro (préparés, à activer)", labels: ["biz", "blocked"], desc: "Paiement manuel (D17, virement, Flouci) validé par l'équipe dans /admin. Écrans prêts, désactivés ; migration à appliquer." },
       { name: "Plus tard : nom de domaine", labels: ["biz"], desc: "Ex. skillloop.tn — payant, pas pour le lancement gratuit." },
     ],
   },
   {
     name: "🔄 En cours",
-    cards: [
-      { name: "Notifications de messages (badge non lus)", labels: ["tech"], checklist: { name: "Étapes", items: [["Développé et testé (tests automatiques)", true], ["Test avec deux comptes", false], ["Mise en ligne", false]] } },
-    ],
+    cards: [],
   },
   {
     name: "✅ Terminé",
@@ -110,6 +109,16 @@ const LISTS = [
       { name: "Page « À propos » avec le fondateur", labels: ["done", "biz"] },
       { name: "Améliorations marketplace (phases 1 et 2)", labels: ["done", "tech"], desc: "Recherche rapide (Ctrl K), catégories, animations sobres, FAQ, aperçu des services." },
       { name: "Assistant d'écriture IA (prêt, désactivé)", labels: ["done", "tech"], desc: "Côté serveur, avec quotas ; reste désactivé pour l'instant." },
+      { name: "Notifications de messages (badge non lus)", labels: ["done", "tech"], checklist: { name: "Étapes", items: [["Développé et testé (tests automatiques)", true], ["Test avec deux comptes", true], ["Mise en ligne", true]] } },
+      { name: "Connexion Google sur notre propre domaine", labels: ["done", "tech"], desc: "Fenêtre Google officielle sur le site SkillLoop (plus de redirection vers une adresse technique)." },
+      { name: "Accueil : « Pros à la une » et la boucle des fondateurs", labels: ["done", "tech"], desc: "Le pro de la semaine (rotation équitable), les membres fondateurs autour du logo ∞, les 24 gouvernorats." },
+      { name: "Cloche de notifications + aide et support", labels: ["done", "tech"], desc: "Notifications réelles (demandes, suivi, bienvenue, première publication) et un bouton d'aide sur chaque page : réponses rapides, chat avec l'équipe, email, WhatsApp." },
+      { name: "Console d'administration (/admin)", labels: ["done", "tech"], desc: "À faire, messages du support, utilisateurs, accès Pro, journal." },
+      { name: "Vidéos : « Vu sur SkillLoop » et « Je veux ma vidéo »", labels: ["done", "biz"], desc: "Reels sur de vrais pros et clients dans l'application, liens Instagram / Facebook ; un membre demande sa propre vidéo en un clic." },
+      { name: "Avis clients (prêts, désactivés)", labels: ["done", "tech"], desc: "Base de données en place et vérifiée ; écrans prêts, à activer plus tard." },
+      { name: "Politique de confidentialité et conditions d'utilisation", labels: ["done", "biz"] },
+      { name: "Version mobile vérifiée", labels: ["done", "tech"], desc: "Menu, grilles de profils et de cartes adaptés aux petits écrans." },
+      { name: "Code open source (licence MIT) + copie hors ligne du tableau", labels: ["done", "tech"], desc: "Code public : https://github.com/alitaboubi/skillloop — copie du tableau dans docs/trello/skillloop-trello.html." },
     ],
   },
   { name: "🎤 Présentations", cards: [] },
@@ -218,28 +227,59 @@ async function attachImages(cardId, dir) {
   }
 }
 
-// Existing board: bring the "Le site en ligne" card in line with this script (description + GitHub link name).
-if (process.argv.includes("--update")) {
+// Existing board: make it match this script. Lists, labels and cards are found by name (created when missing); a card
+// is moved to its list and gets the script's description, labels, checklist ticks and links. Nothing is deleted:
+// cards or lists you added yourself in Trello stay as they are.
+if (process.argv.includes("--sync") || process.argv.includes("--update")) {
   const boardArg = process.argv[process.argv.indexOf("--board") + 1] ?? "";
   const boardId = boardArg.match(/trello\.com\/b\/([A-Za-z0-9]+)/)?.[1] ?? boardArg;
   try {
-    if (!boardId || process.argv.indexOf("--board") < 0) throw new Error("usage: --update --board <board link or id>");
-    const want = LISTS.flatMap((l) => l.cards).find((c) => c.name === "Le site en ligne");
+    if (!boardId || process.argv.indexOf("--board") < 0) throw new Error("usage: --sync --board <board link or id>");
     console.log(`Looking up board ${boardId}…`);
-    const cards = await api("GET", `/boards/${boardId}/cards`, { fields: "name" });
-    const card = cards.find((c) => c.name === want.name);
-    if (!card) throw new Error(`card "${want.name}" not found on that board`);
-    await api("PUT", `/cards/${card.id}`, { desc: want.desc });
-    console.log(`  description updated (code now marked open source, MIT)`);
-    const atts = await api("GET", `/cards/${card.id}/attachments`, { fields: "name,url" });
-    for (const [name, url] of want.links) {
-      const same = atts.filter((a) => a.url === url);
-      if (same.some((a) => a.name === name)) continue;
-      for (const a of same) await api("DELETE", `/cards/${card.id}/attachments/${a.id}`);
-      await api("POST", `/cards/${card.id}/attachments`, { name, url });
-      console.log(`  link set: ${name}`);
+    const board = await api("GET", `/boards/${boardId}`, { fields: "id,shortUrl" });
+    const labelIds = {};
+    const haveLabels = await api("GET", `/boards/${board.id}/labels`, { fields: "name,color" });
+    for (const l of LABELS) labelIds[l.key] = (haveLabels.find((h) => h.name === l.name) ?? (await api("POST", "/labels", { name: l.name, color: l.color, idBoard: board.id }))).id;
+    const haveLists = await api("GET", `/boards/${board.id}/lists`, { fields: "name" });
+    const haveCards = await api("GET", `/boards/${board.id}/cards`, { fields: "name,idList,desc,idLabels" });
+    let created = 0, updated = 0;
+    for (const l of LISTS) {
+      let list = haveLists.find((h) => h.name === l.name);
+      if (!list) { list = await api("POST", "/lists", { name: l.name, idBoard: board.id, pos: "bottom" }); console.log(`  + list ${l.name}`); }
+      for (const c of l.cards) {
+        const idLabels = (c.labels ?? []).map((k) => labelIds[k]);
+        let card = haveCards.find((h) => h.name === c.name);
+        if (!card) {
+          card = await api("POST", "/cards", { idList: list.id, name: c.name, desc: c.desc ?? "", pos: "bottom", idLabels: idLabels.join(",") });
+          console.log(`  + ${l.name} / ${c.name}`); created++;
+        } else {
+          const same = card.idList === list.id && card.desc === (c.desc ?? card.desc) && [...card.idLabels].sort().join() === [...idLabels].sort().join();
+          if (!same) {
+            await api("PUT", `/cards/${card.id}`, { idList: list.id, ...(c.desc !== undefined ? { desc: c.desc } : {}), idLabels: idLabels.join(",") });
+            console.log(`  ~ ${l.name} / ${c.name}`); updated++;
+          }
+        }
+        if (c.checklist) {
+          const lists = await api("GET", `/cards/${card.id}/checklists`);
+          const cl = lists.find((x) => x.name === c.checklist.name) ?? { ...(await api("POST", "/checklists", { idCard: card.id, name: c.checklist.name })), checkItems: [] };
+          for (const [name, checked] of c.checklist.items) {
+            const item = cl.checkItems.find((i) => i.name === name);
+            if (!item) await api("POST", `/checklists/${cl.id}/checkItems`, { name, checked: String(checked) });
+            else if ((item.state === "complete") !== checked) await api("PUT", `/cards/${card.id}/checkItem/${item.id}`, { state: checked ? "complete" : "incomplete" });
+          }
+        }
+        if (c.links?.length) {
+          const atts = await api("GET", `/cards/${card.id}/attachments`, { fields: "name,url" });
+          for (const [name, url] of c.links) {
+            const sameUrl = atts.filter((a) => a.url === url);
+            if (sameUrl.some((a) => a.name === name)) continue;
+            for (const a of sameUrl) await api("DELETE", `/cards/${card.id}/attachments/${a.id}`);
+            await api("POST", `/cards/${card.id}/attachments`, { name, url });
+          }
+        }
+      }
     }
-    console.log("\nDone.");
+    console.log(`\nDone: ${created} card(s) added, ${updated} updated. Open: ${board.shortUrl}`);
   } catch (e) {
     console.error(`Stopped: ${e.message}`);
     process.exit(1);
