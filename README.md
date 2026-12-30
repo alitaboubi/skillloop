@@ -1,7 +1,51 @@
 # SkillLoop
 
-Tunisian marketplace for local and remote services (French, English, Tunisian Arabic). TanStack Start + React,
-backed by your own Supabase project (`skillloop`, Paris).
+[![CI](https://github.com/alitaboubi/skillloop/actions/workflows/ci.yml/badge.svg)](https://github.com/alitaboubi/skillloop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A marketplace for local and remote services in Tunisia, in French, English and Tunisian Arabic (right-to-left).
+Clients search for a service, send a written request and agree on the details with the provider by message.
+
+**Live: [skillloop.tn](https://skillloop.tn)**
+
+![SkillLoop home page](docs/images/home.png)
+
+<details>
+<summary>How it works, client side</summary>
+
+![The four client steps: search, compare, send a request, agree](docs/images/how-it-works.png)
+
+</details>
+
+## What it does
+
+- **Find:** keyword search with filters by category, city or remote.
+- **Offer:** a four-step form to publish a service, and a public page for each provider with a portfolio.
+- **Request and talk:** a written request, then a conversation tied to that request.
+- **Three languages:** every interface text exists in all three, and a test checks that none is missing.
+
+Newer features (reviews, payments, the writing assistant and others) sit behind settings that are off by default.
+See `.env.example` for what each one needs.
+
+## How it is built
+
+| Part | Choice |
+|---|---|
+| App | TanStack Start, React 19, TypeScript, Tailwind CSS 4 |
+| Data, sign-in, files | Supabase (PostgreSQL) |
+| Hosting | Cloudflare Workers |
+| Tests | Vitest for the app, SQL tests for the database access rules |
+
+Who may read or change what is decided in the database, not in the browser. Those rules have their own tests in
+`supabase/tests/database/`. GitHub Actions runs the type check, the app tests and the build on every pull request.
+
+| Folder | Content |
+|---|---|
+| `src/routes/` | Pages and server routes |
+| `src/lib/` | Rules and data access, with tests in `src/test/` |
+| `src/components/` | Shared interface parts |
+| `supabase/` | Database migrations, checks and tests |
+| `docs/` | Product, design and operation notes |
 
 ## Run locally
 
